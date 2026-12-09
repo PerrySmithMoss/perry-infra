@@ -63,7 +63,7 @@ services:
       - letsencrypt:/letsencrypt
 
   docker-socket-proxy:
-    image: haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa
+    image: haproxy:3.4.9-alpine@sha256:20cfe19cceb8d042d967bdfa7f77f51909beb319da5056d8594572620f0a2ceb
     user: "0:0"
     read_only: true
     cap_drop: [ALL]
@@ -183,7 +183,7 @@ services:
   # Administrator-created host directory contains only relay sockets. No Docker
   # API, database data, application overlay or published TCP port is available.
   metrics-relay:
-    image: haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa
+    image: haproxy:3.4.9-alpine@sha256:20cfe19cceb8d042d967bdfa7f77f51909beb319da5056d8594572620f0a2ceb
     user: "0:0"
     read_only: true
     cap_drop: [ALL]
