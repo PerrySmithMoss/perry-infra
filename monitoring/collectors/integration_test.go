@@ -49,7 +49,7 @@ func TestDisposableCollectors(t *testing.T) {
 	subnet := strings.TrimSpace(docker("", "network", "inspect", "--format", "{{(index .IPAM.Config 0).Subnet}}", network))
 	docker("", "volume", "create", volume)
 	redisImage := "redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80"
-	haproxyImage := "haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa"
+	haproxyImage := "haproxy:3.4.9-alpine@sha256:20cfe19cceb8d042d967bdfa7f77f51909beb319da5056d8594572620f0a2ceb"
 	traefikImage := "traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a"
 	netdataImage := "netdata/netdata:v2.12.3@sha256:c7eab00e20901eb60595ebae0fbfe88e59464e663924461874719d40de0735d2"
 	docker("", "pull", netdataImage)

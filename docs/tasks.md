@@ -11,6 +11,32 @@ Completion requires the production verification described by each task.
 1. Restore Fleet road snapping and verify the provider response and route UI,
    as tracked below.
 
+## Restore the infrastructure runtime image scan
+
+The 7 December 2026 scheduled scan reported seven high-severity Alpine
+findings in the pinned Traefik 3.7.17 image and stopped at that image. Keep
+the existing severity gate and review outputs for the other images in the
+same run before choosing replacements. The remediation prepares disposable
+candidate builds for Traefik, Redis and PostgreSQL alongside the fixed
+official HAProxy digest. Review the source and publish the scanned candidates
+to an approved registry before changing those three stack pins.
+[Failed scan](https://github.com/PerrySmithMoss/perry-infra/actions/runs/47914953239/job/146962193140)
+
+- [x] Compare the pinned and replacement images with Trivy 0.76.1 and its
+  refreshed vulnerability database for Linux/amd64. The official HAProxy
+  3.4.9 Alpine image passed with zero high or critical findings. The official
+  Traefik 3.7.21 and Redis 8.10.5 packages still failed the gate and the
+  current PostgreSQL 17 Bookworm image still had 20 fixable high or critical
+  OS findings. All three locally rebuilt images passed the existing gate.
+  PostgreSQL used the existing OS-only filter for findings with fixes.
+- [ ] Publish the built candidates from `images/patches` and pin their exact
+  registry digests. Build for Linux/amd64 using each pinned Dockerfile, then
+  scan the published digests and verify the required PR scan. The stack
+  validation, Docker proxy test and fingerprint generation passed with the
+  official HAProxy pin.
+- [ ] Stage the reviewed snapshot through the administrator path. Verify the
+  approved production deployment, running image digest, ingress and metrics.
+
 ## Switch to the official PostgreSQL 17 image
 
 **Completed in production on 13 November 2026.** Owner: infrastructure
