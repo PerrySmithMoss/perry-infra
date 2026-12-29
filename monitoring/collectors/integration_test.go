@@ -48,9 +48,9 @@ func TestDisposableCollectors(t *testing.T) {
 	docker("", "network", "create", "--internal", denied)
 	subnet := strings.TrimSpace(docker("", "network", "inspect", "--format", "{{(index .IPAM.Config 0).Subnet}}", network))
 	docker("", "volume", "create", volume)
-	redisImage := "redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80"
-	haproxyImage := "haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa"
-	traefikImage := "traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a"
+	redisImage := "ghcr.io/perrysmithmoss/perry-infra-redis@sha256:1ef6cd9fcaaffe00756c55e46cddead3d2a1ad3d82859f91c7e6de4cd70ad9f2"
+	haproxyImage := "ghcr.io/perrysmithmoss/perry-infra-haproxy@sha256:2afa33a7b4183a3a8d1446510575e22c58c427b9d4ded8aae77fd5e96b807415"
+	traefikImage := "ghcr.io/perrysmithmoss/perry-infra-traefik@sha256:d24be215d37ca5d77fb1ba4df710ea2e419aef29b931740bde41981aca5389ce"
 	netdataImage := "netdata/netdata:v2.12.3@sha256:c7eab00e20901eb60595ebae0fbfe88e59464e663924461874719d40de0735d2"
 	docker("", "pull", netdataImage)
 	start := func(name, image string, options, command []string) string {
@@ -98,7 +98,7 @@ func TestDisposableCollectors(t *testing.T) {
 	docker("", "exec", seed, "chown", "999:999", "/fixtures/server.key")
 	docker("", "exec", seed, "chmod", "400", "/fixtures/server.key")
 	write("pg_hba.conf", strings.ReplaceAll(read("../../postgres/pg_hba.conf"), "10.42.20.0/24", subnet))
-	pg := start("postgres", "postgres:17-bookworm@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536", []string{"--network-alias", "postgres", "--network-alias", "perry-infra_postgres", "--mount", "type=volume,source=" + volume + ",target=/fixtures,readonly", "-e", "POSTGRES_HOST_AUTH_METHOD=trust"}, []string{"postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/fixtures/ca.crt", "-c", "ssl_key_file=/fixtures/server.key", "-c", "hba_file=/fixtures/pg_hba.conf"})
+	pg := start("postgres", "postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8", []string{"--network-alias", "postgres", "--network-alias", "perry-infra_postgres", "--mount", "type=volume,source=" + volume + ",target=/fixtures,readonly", "-e", "POSTGRES_HOST_AUTH_METHOD=trust"}, []string{"postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/fixtures/ca.crt", "-c", "ssl_key_file=/fixtures/server.key", "-c", "hba_file=/fixtures/pg_hba.conf"})
 	for attempt := 0; attempt < 40; attempt++ {
 		// initdb's temporary server accepts Unix sockets before the final server
 		// starts; require TCP so the subsequent psql cannot hit that restart gap.

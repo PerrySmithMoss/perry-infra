@@ -1,7 +1,7 @@
 # Official PostgreSQL runtime
 
 The stack pins `postgres:17-bookworm` to the tested multi-platform digest
-`sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536`.
+`sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8`.
 On the Linux/amd64 VPS this is PostgreSQL 17.12, released 12 November 2026.
 The custom Dockerfile, no-gosu check and custom-image publishing workflow are
 retired. The previous image remains available for the disposable upgrade check.

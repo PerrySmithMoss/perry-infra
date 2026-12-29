@@ -3,8 +3,10 @@
 `perry-infra_redis` owns the shared Redis lifecycle. The migration adopts the
 existing external Docker volume **`im-listening_redis-data`** without copying it
 to a new empty volume. Its historical name does not indicate current ownership.
-Only one Redis process may mount it for writing. Keep the existing Redis 8.10.3
-digest through cutover; upgrades are separate changes.
+Only one Redis process may mount it for writing. The historical migration
+guard in migrate.go checks the original 8.10.3 source service. The stack and
+disposable tests now use a separate patched 8.10.5 build. Do not rerun the
+migration for an image refresh.
 
 ## Private clients and permissions
 

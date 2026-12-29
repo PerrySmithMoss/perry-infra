@@ -2,7 +2,7 @@ version: "3.9"
 
 services:
   traefik:
-    image: traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+    image: ghcr.io/perrysmithmoss/perry-infra-traefik@sha256:d24be215d37ca5d77fb1ba4df710ea2e419aef29b931740bde41981aca5389ce
     environment:
       - DOCKER_API_VERSION=1.41
       - ACME_EMAIL=${ACME_EMAIL}
@@ -63,7 +63,7 @@ services:
       - letsencrypt:/letsencrypt
 
   docker-socket-proxy:
-    image: haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa
+    image: ghcr.io/perrysmithmoss/perry-infra-haproxy@sha256:2afa33a7b4183a3a8d1446510575e22c58c427b9d4ded8aae77fd5e96b807415
     user: "0:0"
     read_only: true
     cap_drop: [ALL]
@@ -85,7 +85,7 @@ services:
         condition: any
 
   redis:
-    image: redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80
+    image: ghcr.io/perrysmithmoss/perry-infra-redis@sha256:1ef6cd9fcaaffe00756c55e46cddead3d2a1ad3d82859f91c7e6de4cd70ad9f2
     user: "999:1000"
     command: [redis-server, /etc/redis/redis.conf]
     configs:
@@ -131,7 +131,7 @@ services:
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
-    image: postgres:17-bookworm@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
     command: [postgres, -c, ssl=on, -c, ssl_cert_file=/run/secrets/bulkbets_db_cert, -c, ssl_key_file=/run/secrets/bulkbets_db_key, -c, hba_file=/etc/postgresql/pg_hba.conf]
     configs:
       - source: postgres_hba_isolation_v3
@@ -183,7 +183,7 @@ services:
   # Administrator-created host directory contains only relay sockets. No Docker
   # API, database data, application overlay or published TCP port is available.
   metrics-relay:
-    image: haproxy:3.4.7-alpine@sha256:2caaf8b1a1ef67f3f1ea9b721f2821675d3ba4500fb518e23884fecb93e8dbaa
+    image: ghcr.io/perrysmithmoss/perry-infra-haproxy@sha256:2afa33a7b4183a3a8d1446510575e22c58c427b9d4ded8aae77fd5e96b807415
     user: "0:0"
     read_only: true
     cap_drop: [ALL]

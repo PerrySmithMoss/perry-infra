@@ -60,7 +60,10 @@ updates and check application availability after deployment. The owner accepts a
 fresh database if the existing data becomes unusable and authorized this rollout
 without a backup.
 
-The reverse proxies are Traefik 3.7.17 and HAProxy 3.4.7-alpine, pinned by digest.
+The stack pins patched Linux/amd64 builds of Traefik 3.7.23, HAProxy 3.4.11
+and Redis 8.10.5 by digest. See the [build and rollout record](docs/tasks.md#refresh-the-runtime-images)
+for base pins, checks and release steps. On ARM development hosts, set
+`DOCKER_DEFAULT_PLATFORM=linux/amd64` for the Docker integration tests.
 `docker-proxy/test.sh` verifies allowed discovery and denied container/credential/
 write requests before deployments. Weekly/manual image scans retain full reports.
 PostgreSQL runs directly as UID 999 with a read-only root filesystem, bounded tmpfs
