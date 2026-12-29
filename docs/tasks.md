@@ -11,6 +11,35 @@ Completion requires the production verification described by each task.
 1. Restore Fleet road snapping and verify the provider response and route UI,
    as tracked below.
 
+## Refresh the runtime images
+
+The [28 December scan](https://github.com/PerrySmithMoss/perry-infra/actions/runs/52350774629)
+stopped at Traefik. Independent checks on 29 December found 19 HIGH entries
+for Traefik, 13 for HAProxy, 13 for Redis and 22 fixable HIGH OS entries for
+PostgreSQL. The workflow now checks every distinct pin and fails if any
+report or gate fails.
+
+- [x] Refresh the official PostgreSQL 17.12 Bookworm digest. The disposable
+  upgrade, fresh initialization and verified TLS tests passed.
+- [x] Build Traefik 3.7.23, HAProxy 3.4.11 and Redis 8.10.5 from the
+  [pinned Alpine bases](../images/patches). The updated upstream images still
+  had BusyBox findings. The [publication run](https://github.com/PerrySmithMoss/perry-infra/actions/runs/52542840704)
+  rebuilt Linux/amd64 images without cache, scanned all three before pushing
+  and recorded the GHCR digests. Independent anonymous Trivy 0.76.1 scans
+  of the three published digests and the official PostgreSQL pin passed the
+  existing gates. PostgreSQL still excludes unfixed OS and non-OS findings
+  from the gate. Review the full reports for residual risk.
+- [ ] Perry reviews the required PR scan and the stack diff before merging.
+  For future updates, refresh the Dockerfile pins and rebuild without cache.
+  Alpine packages change over time. Scan the new builds before publishing,
+  verify registry digests and update stack and fixtures together.
+- [ ] Follow the [administrator snapshot process](../deploy/README.md).
+  Confirm the fingerprint before separately approving production. Allow
+  for database and cache restarts. Verify running digests, ingress, proxy
+  restrictions, application reads and writes, Redis persistence and metrics.
+  If checks fail, stop and restore the previous reviewed snapshot through
+  the same administrator process. Preserve the data volumes.
+
 ## Switch to the official PostgreSQL 17 image
 
 **Completed in production on 13 November 2026.** Owner: infrastructure

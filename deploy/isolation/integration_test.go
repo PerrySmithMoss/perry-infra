@@ -25,8 +25,8 @@ func TestDisposableIsolation(t *testing.T) {
 		t.Skip("set ISOLATION_DOCKER_TEST=1 with Docker")
 	}
 	prefix := "perry-isolation-test-" + time.Now().Format("150405.000000000")
-	pgImage := "postgres:17-bookworm@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536"
-	redisImage := "redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80"
+	pgImage := "postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8"
+	redisImage := "ghcr.io/perrysmithmoss/perry-infra-redis@sha256:1ef6cd9fcaaffe00756c55e46cddead3d2a1ad3d82859f91c7e6de4cd70ad9f2"
 	appImage := "ghcr.io/perrysmithmoss/im-listening-api@sha256:95f4699684cda0a48ddb15038aca3505d780395ee69658109f6bac13a3e564cb"
 	var containers, networks []string
 	volume := prefix + "-files"
@@ -132,8 +132,15 @@ func TestDisposableIsolation(t *testing.T) {
 	write("users.acl", "user default reset off\nuser im_listening reset on >fixture ~im-listening:* -@all +ping +get +set +del +eval +hello +client|setinfo\n")
 	redis := start("redis", networks[1], redisImage, []string{"--network-alias", "perry-infra_redis", "--mount", "type=volume,source=" + volume + ",target=/fixtures,readonly"}, []string{"redis-server", "--save", "", "--appendonly", "no", "--aclfile", "/fixtures/users.acl"})
 	denied := start("denied", networks[2], redisImage, nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
-	if strings.TrimSpace(docker("", "exec", denied, "redis-cli", "PING")) != "PONG" {
-		t.Fatal("negative probe target is not listening")
+	for attempt := 0; ; attempt++ {
+		out, err := run("", "exec", denied, "redis-cli", "PING")
+		if err == nil && strings.TrimSpace(out) == "PONG" {
+			break
+		}
+		if attempt == 29 {
+			t.Fatalf("negative probe target is not listening: %v %s", err, out)
+		}
+		time.Sleep(time.Second)
 	}
 	ip := func(name, network string) string {
 		return strings.TrimSpace(docker("", "inspect", "--format", "{{(index .NetworkSettings.Networks \""+network+"\").IPAddress}}", name))

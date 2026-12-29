@@ -82,18 +82,22 @@ jobs:
           set -eu
           mkdir reports
           scanner=aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
-          awk '/    image:/{print $2}' docker-compose.stack.yaml | while IFS= read -r image; do
+          awk '/^    image:/{print $2}' docker-compose.stack.yaml | sort -u > runtime-images.txt
+          test -s runtime-images.txt
+          failed=0
+          while IFS= read -r image; do
             name=${image##*/}
             name=${name%%[:@]*}
-            docker run --rm -v "$PWD/reports:/reports" -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --format json --output "/reports/$name.json" "$image"
+            docker run --rm -v "$PWD/reports:/reports" -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --format json --output "/reports/$name.json" "$image" || failed=1
             case "$image" in
               postgres:*)
                 # Full report retained above. Debian-unfixed libraries and the
                 # non-network gosu helper are tracked in the remediation record.
-                docker run --rm -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --pkg-types os --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "$image" ;;
-              *) docker run --rm -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$image" ;;
+                docker run --rm -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --pkg-types os --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "$image" || failed=1 ;;
+              *) docker run --rm -v trivy-cache:/root/.cache/trivy "$scanner" image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$image" || failed=1 ;;
             esac
-          done
+          done < runtime-images.txt
+          exit "$failed"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

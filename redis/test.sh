@@ -2,7 +2,7 @@
 # Disposable local fixtures only. No production Docker context or published port.
 set -eu
 cd "$(dirname "$0")/.."
-redis_image=redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80
+redis_image=ghcr.io/perrysmithmoss/perry-infra-redis@sha256:1ef6cd9fcaaffe00756c55e46cddead3d2a1ad3d82859f91c7e6de4cd70ad9f2
 # The current production app image supplies the actual session/rate/Lua clients.
 api_image=${REDIS_TEST_API_IMAGE:-ghcr.io/perrysmithmoss/im-listening-api@sha256:ebe03382ad05a5092166e33aa5b3f6c1d2a4f45b9780345ce3914d0ffd65d44e}
 fixture=$(mktemp -d)
