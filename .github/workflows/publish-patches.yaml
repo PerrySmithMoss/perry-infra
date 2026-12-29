@@ -1,0 +1,38 @@
+name: Publish verified RM-0048 patches
+on:
+  push:
+    branches: [rm-0048-publish-images]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    if: github.repository == 'PerrySmithMoss/perry-infra' && github.actor == 'PerrySmithMoss'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and scan all candidates
+        run: |
+          set -eu
+          scanner=aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
+          for name in haproxy redis traefik; do
+            image="ghcr.io/perrysmithmoss/perry-infra-$name:$GITHUB_SHA"
+            docker build --no-cache --platform linux/amd64 --provenance=false -t "$image" -f "images/patches/Dockerfile.$name" images/patches
+            docker save "$image" -o "$RUNNER_TEMP/$name.tar"
+            docker run --rm -v "$RUNNER_TEMP/$name.tar:/image.tar:ro" -v trivy-cache:/root/.cache/trivy "$scanner" image --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1
+          done
+      - name: Push scanned images and record digests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for name in haproxy redis traefik; do
+            image="ghcr.io/perrysmithmoss/perry-infra-$name:$GITHUB_SHA"
+            docker push "$image"
+            docker inspect --format '{{index .RepoDigests 0}}' "$image"
+          done
