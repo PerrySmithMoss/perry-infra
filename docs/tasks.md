@@ -10,7 +10,6 @@ Completion requires the production verification described by each task.
 
 1. Restore Fleet road snapping and verify the provider response and route UI,
    as tracked below.
-2. [Harden PostgreSQL 17](#harden-postgresql-17-against-the-remaining-135-findings) and track the residual findings.
 
 ## Refresh the runtime images
 
@@ -29,7 +28,8 @@ report or gate fails.
   and recorded the GHCR digests. Independent anonymous Trivy 0.76.1 scans
   of the three published digests and the official PostgreSQL pin passed the
   existing gates. PostgreSQL still excludes unfixed OS and non-OS findings
-  from the gate. Review the full reports for residual risk.
+  from the gate. The [29 December PostgreSQL scan inventory](postgres-findings-20261229.csv)
+  records the findings for that image. Review the full reports for residual risk.
 - [ ] Perry reviews the required PR scan and the stack diff before merging.
   For future updates, refresh the Dockerfile pins and rebuild without cache.
   Alpine packages change over time. Scan the new builds before publishing,
@@ -40,41 +40,6 @@ report or gate fails.
   restrictions, application reads and writes, Redis persistence and metrics.
   If checks fail, stop and restore the previous reviewed snapshot through
   the same administrator process. Preserve the data volumes.
-
-## Harden PostgreSQL 17 against the remaining 135 findings
-
-**Open · Infrastructure maintainer · Review weekly and when a fix ships.**
-
-[PR #50](https://github.com/PerrySmithMoss/perry-infra/pull/50) merged on
-29 December 2026. Production rollout remains on hold. The [required scan](https://github.com/PerrySmithMoss/perry-infra/actions/runs/52543317190/job/162566461289)
-passed its fixable OS gate. The [full Trivy report](https://github.com/PerrySmithMoss/perry-infra/actions/runs/52543317190/artifacts/18154775815)
-for Linux/amd64 still contains **131 HIGH and 4 CRITICAL entries** across
-72 distinct advisories. Use the [package and advisory inventory](postgres-findings-20261229.csv)
-as the baseline for `postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8`.
-
-| Component | HIGH | CRITICAL | First review |
-| --- | ---: | ---: | --- |
-| Debian packages | 102 | 3 | No fixed versions in this report. Check server-linked libxml2 (CVE-2026-6653) and XML input paths first. Verify SQLite (CVE-2025-7458) and MiniZip (CVE-2023-45853) applicability against the actual binaries. |
-| Go standard library in gosu | 29 | 1 | Fixes listed, including CVE-2025-68121. The service starts as UID 999 and skips the root-only helper. Verify all startup paths before deciding its disposition. |
-
-- [ ] Compare a refreshed official 17 Bookworm digest with a candidate that
-  removes or updates gosu. Prefer a maintained upstream image where possible.
-  Record provenance, exact digests and full unfiltered scan results.
-- [ ] Reconcile every baseline row and any new findings by package and advisory.
-  Check server linkage, enabled features and application exposure, including
-  Kerberos and LDAP. Apply available fixes. For each remaining entry, record
-  applicability evidence, mitigation, Perry's risk decision, owner and next
-  review date. Reopen on a new fix or exposure change. Keep weekly reports
-  and the current gate intact.
-- [ ] Verify fresh initialization and upgrade from the current 17.12 pin on
-  disposable data, including row preservation, extensions, collation, TLS,
-  role isolation, monitoring and restricted startup. Record backup and restore
-  rehearsal, expected downtime and rollback steps before requesting release.
-- [ ] Obtain passing CI and manual merge review for the selected digest.
-  Follow the [protected release process](../deploy/README.md) only after
-  separate production approval. Record snapshot fingerprint, running digest,
-  database health, application reads and writes, and collector results before
-  closing this task.
 
 ## Switch to the official PostgreSQL 17 image
 
